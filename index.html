@@ -79,8 +79,6 @@ details p,details dl{margin:.3rem 0 .65rem}
 .report label{display:flex;align-items:center;gap:.55rem;min-height:44px}
 .report-prompt{margin-top:.45rem}
 .final-note{background:#e8f1e8;padding:.7rem;border-radius:.5rem;font-weight:700;margin-top:.45rem}
-.sources{overflow-wrap:anywhere;font-size:.92rem}
-.sources ul{margin:.35rem 0;padding-left:1.2rem}
 .separator{border-top:1px solid var(--line);margin-top:.85rem;padding-top:.45rem}
 .backup-info{margin-top:.55rem}
 dialog{max-width:min(28rem,calc(100% - 2rem));padding:1.15rem;border:1px solid var(--line);border-radius:.8rem;background:var(--white);color:var(--ink)}
@@ -170,8 +168,6 @@ dialog::backdrop{background:#112e26a6}
 @media(max-width:420px){.evidence label{padding:.35rem .4rem;gap:.3rem;font-size:.81rem}}
 .comparison{margin-top:1.3rem;padding:1rem;border:1px solid var(--line);border-left:4px solid var(--pine);border-radius:.5rem;background:var(--white)}
 .comparison h2{color:var(--pine);margin-bottom:.55rem}
-#comparison-preview-note{padding:.45rem .65rem;margin-bottom:.6rem;background:#efe5cc;border-radius:.3rem}
-#end-comparison-preview{margin:.45rem 0}
 .comparison-columns,.comparison-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:.75rem 0}
 .comparison-column{background:#f8efdd;border:1px solid var(--line);border-radius:.45rem;padding:.7rem;min-width:0}
 .comparison-column h3{margin-bottom:.55rem;color:var(--red)}
@@ -217,8 +213,11 @@ dialog::backdrop{background:#112e26a6}
 @media(max-width:500px){.more-calendar-list{grid-template-columns:1fr}}
 .review-button{border-color:#b4843e;background:#fff3d4;margin:.35rem 0}
 .article-status.needs-review{background:#ffdf8a;color:#342318}
-.review-panel{border-left:4px solid #b4843e;margin-bottom:.75rem}
-.review-panel li{margin:.5rem 0;overflow-wrap:anywhere}
+
+.student-panel{margin-bottom:1rem}.student-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}.student-fields input{display:block;width:100%;font:inherit;padding:.5rem;border:1px solid var(--line);border-radius:.5rem;background:var(--white)}
+@media(max-width:600px){.student-fields{grid-template-columns:1fr}}
+#print-answers{display:none}
+@media print{@page{size:A4;margin:16mm}body{background:white!important;color:black!important;font:11pt Arial,sans-serif}body>*{display:none!important}body>#print-answers{display:block!important}#print-answers h1{font-size:22pt}#print-answers h2{font-size:15pt;margin:14pt 0 6pt;break-after:avoid}#print-answers .qa{break-inside:avoid;margin:0 0 8pt}#print-answers p{white-space:pre-wrap;overflow-wrap:anywhere}#print-answers .answer{margin:2pt 0 0}#print-answers .question{font-weight:bold}}
 </style>
 </head>
 <body>
@@ -236,6 +235,12 @@ dialog::backdrop{background:#112e26a6}
   </div>
 </header>
 <main class="wrap">
+<section class="panel stack student-panel" aria-labelledby="student-title">
+<h2 id="student-title">Your work</h2>
+<div class="student-fields"><label>First name<input id="student-first" maxlength="80" autocomplete="given-name"></label><label>Last name<input id="student-last" maxlength="80" autocomplete="family-name"></label><label>Class<input id="student-class" maxlength="30"></label></div>
+<p class="meta">Your details and answers stay in this browser. Download your progress to continue later. When you finish, save your answers as a PDF and send it to your teacher.</p>
+<div class="actions"><button type="button" class="primary" id="pdf-top">Download answers (PDF)</button></div><p id="pdf-status" role="status" class="meta"></p>
+</section>
   <div class="workspace">
     <aside class="panel desk" aria-labelledby="desk-title">
       <h2 id="desk-title">Newsroom articles</h2>
@@ -414,10 +419,6 @@ dialog::backdrop{background:#112e26a6}
   </section>
   <section class="comparison" id="comparison" aria-labelledby="comparison-title" hidden>
     <h2 id="comparison-title" tabindex="-1">Two Families, Two Christmases</h2>
-    <div id="comparison-preview-note" lang="de" hidden>
-      <p>Lehrkraft-Vorschau. Eingaben in dieser Vorschau werden nicht gespeichert.</p>
-      <button id="end-comparison-preview" type="button">Vorschau beenden</button>
-    </div>
     <div id="comparison-content">
       <p>Work with your partner. One of you reads about Zorah’s family, the other reads about the Reed family. Share what you find. For each question, choose one paragraph from each family and write one or two sentences.</p>
       <div id="comparison-reading">
@@ -506,60 +507,21 @@ dialog::backdrop{background:#112e26a6}
     <p><strong>Exit ticket.</strong> On your own, write down one tradition with its time and one new fact from the discussion.</p>
   </section>
   <div class="tool-area">
-    <details class="panel review-panel" id="teacher-review" lang="de" hidden>
-      <summary>Antworten zur Durchsicht <span id="teacher-review-count"></span></summary>
-      <p>Diese Antworten wurden zum Weiterarbeiten gespeichert. Die automatische Prüfung konnte sie nicht bestätigen.</p>
-      <ul id="teacher-review-list"></ul>
-    </details>
     <details class="panel">
       <summary>Save or load your progress</summary>
       <p id="storage-status" aria-live="polite"></p>
       <div class="actions">
-        <button type="button" id="download">Download progress</button>
+        <button type="button" id="download">Download progress (JSON)</button>
+        <button type="button" class="primary" id="pdf-bottom">Download answers (PDF)</button>
         <button type="button" id="import-button">Open saved progress</button>
         <input type="file" id="import-file" accept=".json,application/json" hidden>
         <button type="button" id="reset">Start over</button>
       </div>
       <p class="backup-info" id="file-status" role="status"></p>
     </details>
-    <details class="sources" lang="de">
-      <summary>Für die Lehrkraft · Vorschau und Material</summary>
-      <button id="start-comparison-preview" type="button" aria-controls="comparison">Familienvergleich als Lehrkraft ausprobieren</button>
-      <details class="word-box">
-        <summary>Unterrichtsablauf für 90 Minuten · Klasse 8</summary>
-        <ol>
-          <li><strong>0–8 Min. – Bilder und Vorwissen.</strong> Paare beschreiben zwei Motive. Im Plenum Vermutungen sammeln. <em>“What do you see? Which picture might show an American Christmas tradition?”</em></li>
-          <li><strong>8–14 Min. – Lesestrategie vormachen.</strong> An einem neutralen Beispiel einen Zeitbeleg markieren. <em>“The school club meets in the week before the concert. Do we know the exact day? Show me the words that tell you when. Now use that strategy with the Christmas articles.”</em></li>
-          <li><strong>14–45 Min. – Vier Texte zur Zeitleiste.</strong> Pro Person zwei Texte zuerst lesen, anschließend einander kurz erklären. Ein Wort pro Person im Wörterbuch nachschlagen. Beide bearbeiten gemeinsam die Zeitbelege und Antworten. <em>“Split the articles. Explain your two articles to your partner before you write together.”</em></li>
-          <li><strong>45–60 Min. – Santa und Familienvergleich.</strong> Beide Themen bearbeiten. Am gemeinsamen Gerät zuerst den Santa-Text lesen. Partner A fasst ihn zusammen. Danach beide Familienberichte lesen. Partner B fasst den Vergleich zusammen. Die Antworten zu beiden Stationen gemeinsam prüfen. <em>“Read the Santa feature first, then compare the families. Take turns explaining what you found.”</em></li>
-          <li><strong>60–70 Min. – Sprechen in Paaren.</strong> Unter <em>Three speaking tasks</em> nacheinander über Bräuche, Santa und die Familien sprechen. Beide übernehmen bei jeder Aufgabe einen Teil. <em>“Talk through all three topics. Use key words and ask one question after each topic.”</em></li>
-          <li><strong>70–85 Min. – Berichte im Plenum.</strong> Für jede der drei Themenrunden ein bis zwei Lernende aufrufen. Die anderen ergänzen ein fehlendes Detail oder korrigieren eine Aussage mit Bezug zum Text. <em>“Who can add one detail? Who has a correction? Show us where you found it.”</em></li>
-          <li><strong>85–90 Min. – Exit Ticket.</strong> Jede Person nennt schriftlich einen Brauch mit Zeitpunkt und eine neue Information aus dem Gespräch. <em>“Write one tradition with its time and one new fact from the discussion.”</em></li>
-        </ol>
-      </details>
-      <p>Die vier Lesetexte, Fragen und Satzanfänge sind neu formulierte Materialvorschläge auf Grundlage der bereitgestellten Vorlagen. Die Bilder sind Illustrationen. Bitte prüfe sie vor dem Einsatz fachlich und sprachlich.</p>
-      <ul>
-        <li>Vorlage zu Michelle und Chip sowie dazugehöriger Lückentext: Baum und Lichter, Weihnachtspost und Rockefeller Center.</li>
-        <li>Vorlage „Christmas Eve“ mit Zorah sowie dazugehöriger Lückentext: Weihnachtsstrümpfe am Kamin und Süßigkeiten in der Santa-Geschichte.</li>
-        <li>Übersicht „Christmas in the USA“ und Abschnitt „Christmas Day with Zach“ im Lückentext: Geschenke am 25. Dezember und Frühstück.</li>
-      </ul>
-      <p>Drei Artikel greifen die Berichte derselben New Yorker Beispielfamilie auf. Der Artikel zum Weihnachtsmorgen beschreibt mögliche Gewohnheiten in den USA. Baum und Weihnachtspost passen in denselben Zeitraum. Nur beim Aufstellen des Baumes nennt der Bericht einen engeren Zeitpunkt. Das Spiel prüft Brauch, Zeitpunkt, Beleg und typische englische Formulierungen sowie zentrale Details pro Schreibfrage. Es versteht freie Antworten nicht wie eine Lehrkraft. Bei einer passenden Formulierung, die das Spiel nicht erkennt, lies mit dem Paar die Frage und die Rückmeldung und lass es den Satz umformulieren. Vollständiges Textverständnis und mündliche Leistung überprüfst du im Gespräch und mit dem Exit Ticket.</p>
-      <p>Santa-Steckbrief: Zusätzlicher Materialvorschlag auf Grundlage deiner Vorlage und der folgenden Quellen. Bitte prüfe ihn vor dem Einsatz fachlich und sprachlich. Das Foto ist eine neu erstellte Illustration.</p>
-      <ul>
-        <li>Universität Utrecht · Herkunft des Namens: https://www.uu.nl/en/background/why-sinterklaas-isnt-fat-at-all-and-santa-claus-certainly-is</li>
-        <li>St. Nicholas Center · Nikolaus und Nikolaustag: https://www.stnicholascenter.org/about-st-nicholas-center/faq</li>
-        <li>Colonial Williamsburg · Zur Quellenlage für die niederländischen Bräuche in Nordamerika: https://www.colonialwilliamsburg.org/discover/moments-in-history/colonial-controversies/the-twelve-myths-of-christmas-in-early-america/</li>
-        <li>English Heritage · Father Christmas: https://production.english-heritage.org.uk/members-area/members-magazine/quizzes/2021-oct-aw-traditions-quiz/</li>
-        <li>University of Michigan, Clements Library · Veröffentlichung des Gedichts 1823: https://clements.umich.edu/twas-the-night-before-christmas/</li>
-        <li>Library of Congress · Nachdruck von <em>A Visit from St. Nicholas</em>: https://tile.loc.gov/storage-services/service/rbc/rbpe/rbpe11/rbpe118/11804300/11804300.pdf</li>
-        <li>Metropolitan Museum of Art · Thomas Nast, Santa Claus in Camp, 1863: https://www.metmuseum.org/art/collection/search/429261</li>
-        <li>Library of Congress · Thomas Nast, Aussehen und Nordpol: https://blogs.loc.gov/loc/2020/12/a-visit-from-santa-who-you-might-not-recognize/</li>
-        <li>Coca-Cola · Weihnachtskampagne mit Haddon Sundblom: https://www.coca-cola.com/us/en/about-us/faq/did-coca-cola-create-santa-claus-0</li>
-      </ul>
-      <p>Familienvergleich: Der Bericht über die fiktive Reed-Familie und die Vergleichsfragen sind neu formulierte Materialvorschläge. Kekse und Milch an Heiligabend stammen aus der bereitgestellten Übersicht „Christmas in the USA“. Bitte prüfe den Zusatztext vor dem Einsatz fachlich und sprachlich.</p>
-    </details>
   </div>
 </main>
+<section id="print-answers" aria-hidden="true"></section>
 <dialog id="reset-dialog">
   <h2>Start over?</h2>
   <p>This clears your progress on this device. Download it first if you want to keep it.</p>
@@ -739,7 +701,7 @@ const santaPrompts = [
 ];
 const emptySanta = () => ({ responses: santaPrompts.map(() => ""), checked: false, review: false });
 const freshGame = () => ({
-  version: 3, active: "",
+  version: 3, active: "", student: {first:"",last:"",className:""},
   answers: Object.fromEntries(playable.map(note => [note.id, emptyAnswer(note)])),
   spoken: false, comparison: emptyComparison(), santa: emptySanta()
 });
@@ -919,6 +881,7 @@ function cleanGame(value) {
     throw new Error("Unrecognized progress file");
   }
   const clean = freshGame();
+  for(const key of ["first","last","className"]) if(typeof value.student?.[key] === "string") clean.student[key] = value.student[key].slice(0,key === "className" ? 30 : 80);
   clean.active = notes.some(note => note.id === value.active) ? value.active : "";
   for (const note of playable) {
     const saved = value.answers[note.id];
@@ -979,7 +942,6 @@ function loadLocal() {
 }
 
 let game = loadLocal();
-let comparisonPreview = null;
 
 function saveLocal() {
   try {
@@ -1237,38 +1199,25 @@ function setArticleResult(badge, completed, review) {
   badge.classList.toggle("needs-review", review);
 }
 
-function renderTeacherReview() {
-  const items = [];
-  function collect(title, checked, questions, checkAnswer) {
-    if (!checked.checked || !checked.review) return;
-    checked.responses.forEach((value, index) => {
-      if (!checkAnswer(value, index)) return;
-      const item = element("li", "");
-      item.append(element("strong", title + " · " + questions[index]), element("p", value));
-      items.push(item);
-    });
+function countPendingAnswers() {
+  let total = 0;
+  function count(task, answerIssue) {
+    if (!task.checked || !task.review) return;
+    total += task.responses.filter((value, index) => answerIssue(value, index)).length;
   }
   for (const note of playable) {
-    collect(note.title, game.answers[note.id], note.questions.map(([question]) => question),
-      (answer, index) => writingIssue(answer, answerRules[note.id][index]));
+    count(game.answers[note.id], (answer, index) => writingIssue(answer, answerRules[note.id][index]));
   }
-  collect("The Legend of Santa Claus", game.santa, santaPrompts.map(([question]) => question),
-    (answer, index) => santaAnswerIssue(answer, santaPrompts[index]));
-  collect("Two Families, Two Christmases", game.comparison, [
-    "Which tradition do both families describe, and when do they do it?",
-    "What different activities do the two reports describe on Christmas Eve?"
-  ], (answer, index) => writingIssue(answer, answerRules.comparison[index]));
-  get("teacher-review").hidden = items.length === 0;
-  get("teacher-review-count").textContent = "(" + items.length + ")";
-  get("teacher-review-list").replaceChildren(...items);
-  return items.length;
+  count(game.santa, (answer, index) => santaAnswerIssue(answer, santaPrompts[index]));
+  count(game.comparison, (answer, index) => writingIssue(answer, answerRules.comparison[index]));
+  return total;
 }
 
 function renderEditionProgress() {
   const calendarCount = playable.filter(note => verified(note, game.answers[note.id])).length;
   const complete = calendarCount + Number(game.santa.checked) + Number(game.comparison.checked);
   const ready = complete === playable.length + 2;
-  const pending = renderTeacherReview();
+  const pending = countPendingAnswers();
   get("edition-progress").textContent = complete + " of " + (playable.length + 2) + " tasks completed" +
     (pending ? " · " + pending + " answers for teacher review" : "");
   setArticleResult(get("santa-status"), game.santa.checked, game.santa.review);
@@ -1449,12 +1398,8 @@ function showComparisonFeedback(message, correct = false) {
   feedback.classList.toggle("good", correct);
 }
 
-function comparisonData() {
-  return comparisonPreview ?? game.comparison;
-}
-
 function renderComparisonResult() {
-  const {checked, review} = comparisonData();
+  const {checked, review} = game.comparison;
   get("comparison-oral").hidden = !checked;
   const message = review ? "Evidence checked. Your written answers are saved for teacher review." :
     checked ? "Evidence and key details checked. Now tell your partner what the reports show." : "";
@@ -1463,10 +1408,9 @@ function renderComparisonResult() {
 
 function renderComparison() {
   get("comparison-review").hidden = true;
-  const comparison = comparisonData();
+  const comparison = game.comparison;
   comparisonEvidence.forEach((select, index) => { select.value = comparison.evidence[index]; });
   comparisonResponses.forEach((field, index) => { field.value = comparison.responses[index]; });
-  get("comparison-preview-note").hidden = comparisonPreview === null;
   renderComparisonResult();
 }
 
@@ -1476,37 +1420,22 @@ const focusComparison = () => {
 };
 get("go-to-comparison").addEventListener("click", focusComparison);
 get("report-to-comparison").addEventListener("click", focusComparison);
-get("start-comparison-preview").addEventListener("click", () => {
-  comparisonPreview = emptyComparison();
-  setWritingView("comparison", false);
-  renderComparison();
-  focusComparison();
-});
-get("end-comparison-preview").addEventListener("click", () => {
-  comparisonPreview = null;
-  setWritingView("comparison", false);
-  renderComparison();
-  get("start-comparison-preview").focus();
-});
-
 comparisonForm.addEventListener("input", () => {
-  const comparison = comparisonData();
+  const comparison = game.comparison;
   comparison.evidence = comparisonEvidence.map(select => select.value);
   comparison.responses = comparisonResponses.map(field => field.value);
   comparison.checked = false;
   comparison.review = false;
   get("comparison-review").hidden = true;
   renderComparisonResult();
-  if (!comparisonPreview) {
-    game.spoken = false;
-    renderEditionProgress();
-    saveLocal();
-  }
+  game.spoken = false;
+  renderEditionProgress();
+  saveLocal();
 });
 
 comparisonForm.addEventListener("submit", event => {
   event.preventDefault();
-  const comparison = comparisonData();
+  const comparison = game.comparison;
   const issue = comparisonIssue(comparison);
   const review = allowWrittenReview(event, "comparison-review", !!issue?.written && readyForReview(comparison.responses));
   if (issue && !review) {
@@ -1517,10 +1446,8 @@ comparisonForm.addEventListener("submit", event => {
   comparison.review = review;
   comparison.checked = true;
   renderComparisonResult();
-  if (!comparisonPreview) {
-    renderEditionProgress();
-    saveLocal();
-  }
+  renderEditionProgress();
+  saveLocal();
 });
 
 get("download").addEventListener("click", () => {
@@ -1528,7 +1455,7 @@ get("download").addEventListener("click", () => {
   const url = URL.createObjectURL(backup);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "Christmas_Timeline_Edition_Progress.json";
+  link.download = studentFilename() + "_Progress.json";
   document.body.append(link);
   link.click();
   link.remove();
@@ -1549,10 +1476,10 @@ get("import-file").addEventListener("change", async event => {
       return;
     }
     game = cleanGame(saved);
+    renderStudent();
     saveLocal();
     renderNote();
     renderCalendar();
-    comparisonPreview = null;
     setWritingView("comparison", false);
     setWritingView("santa", false);
     renderComparison();
@@ -1570,10 +1497,10 @@ get("reset").addEventListener("click", () => {
 resetDialog.addEventListener("close", () => {
   if (resetDialog.returnValue !== "reset") return;
   game = freshGame();
+  renderStudent();
   saveLocal();
   renderNote();
   renderCalendar();
-  comparisonPreview = null;
   setWritingView("comparison", false);
   setWritingView("santa", false);
   renderComparison();
@@ -1586,6 +1513,24 @@ renderCalendar();
 renderComparison();
 renderSantaAnswers();
 saveLocal();
+
+const studentFields = {first:get("student-first"),last:get("student-last"),className:get("student-class")};
+function renderStudent(){for(const key of Object.keys(studentFields)) studentFields[key].value=game.student[key];}
+for(const key of Object.keys(studentFields)) studentFields[key].addEventListener("input",()=>{game.student[key]=studentFields[key].value;saveLocal();});
+function studentFilename(){return ["Christmas_Timeline",...Object.values(game.student).map(v=>v.trim().replace(/[^\p{L}\p{N}-]+/gu,"_")).filter(Boolean)].join("_");}
+function buildPrintAnswers(){
+ const out=get("print-answers");out.replaceChildren();
+ out.append(element("h1","Christmas Timeline – Answers"),element("p", "Name: "+game.student.first+" "+game.student.last+" | Class: "+game.student.className));
+ const section=title=>out.append(element("h2",title));
+ const qa=(q,a)=>{const box=element("div", "");box.className="qa";const question=element("p",q);question.className="question";const answer=element("p",a?.trim()||"— Not answered —");answer.className="answer";box.append(question,answer);out.append(box);};
+ for(const note of playable){const a=game.answers[note.id];section(note.title);qa("What happens?",customs[a.custom]);qa("When does it happen?",times[a.time]);qa("Which paragraph tells you when this tradition takes place?",a.evidence>=0?"Paragraph "+(a.evidence+1):"");(note.moreTraditions||[]).forEach(([,title],i)=>qa(title+" – When?",calendarPeriods[a.moreTimes[i]]));note.questions.forEach(([q],i)=>qa((i+1)+". "+q,a.responses[i]));}
+ section("Santa Claus");santaPrompts.forEach(([q],i)=>qa((i+1)+". "+q,game.santa.responses[i]));
+ section("Family comparison");const legends=[...comparisonForm.querySelectorAll("legend")];legends.forEach((legend,i)=>{qa(legend.textContent,game.comparison.responses[i]);qa("Evidence from Zorah’s family",game.comparison.evidence[i*2]);qa("Evidence from the Reed family",game.comparison.evidence[i*2+1]);});
+ qa("Speaking task completed?",game.spoken?"Yes":"Not marked as completed");
+}
+function printAnswers(){for(const key of Object.keys(studentFields)){if(!game.student[key].trim()){get("pdf-status").textContent="Please enter your first name, last name and class first.";studentFields[key].focus();return;}}buildPrintAnswers();get("pdf-status").textContent="Choose Save as PDF in the print window. Suggested filename: "+studentFilename()+".pdf";const old=document.title;document.title=studentFilename();try{window.print();}finally{document.title=old;}}
+get("pdf-top").addEventListener("click",printAnswers);get("pdf-bottom").addEventListener("click",printAnswers);renderStudent();
+
 </script>
 </body>
 </html>
